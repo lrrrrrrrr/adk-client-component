@@ -15,6 +15,8 @@ export interface Session {
   lastUpdateTime: number;
 }
 
+export type ApiProvider = 'adk' | 'openai';
+
 export interface ChatConfig {
   appName: string;
   userId: string;
@@ -27,6 +29,13 @@ export interface ChatConfig {
   floatingButtonIcon?: 'default' | 'emoji' | string;
   floatingButtonColor?: string;
   apiKey?: string;
+  // Provider selection
+  provider: ApiProvider;
+  // OpenAI-compatible settings
+  openaiModel?: string;
+  systemPrompt?: string;
+  temperature?: number;
+  maxTokens?: number;
 }
 
 export type ChatMode = 'fullscreen' | 'widget';
@@ -59,4 +68,9 @@ export interface ADKEvent {
   type: string;
   data: unknown;
   timestamp: number;
+  content?: {
+    parts?: Array<{ text?: string }>;
+    role?: string;
+  };
+  partial?: boolean;
 }

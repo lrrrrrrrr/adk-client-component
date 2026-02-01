@@ -28,6 +28,12 @@ const defaultConfig: ChatConfig = {
   emoji: '🤖',
   showSettings: true,
   apiKey: '',
+  // Provider defaults
+  provider: 'adk',
+  openaiModel: 'gpt-3.5-turbo',
+  systemPrompt: '',
+  temperature: undefined,
+  maxTokens: undefined,
 };
 
 const initialState: ChatState = {

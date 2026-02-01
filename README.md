@@ -8,13 +8,15 @@ A modern, self-contained web component chat interface for Google's Agent Develop
 - 🚀 **Framework Agnostic** - Works with React, Vue, Angular, or vanilla JavaScript  
 - 💅 **Modern Stack** - React 19, TypeScript, Vite 7, Tailwind CSS 4
 - ✨ **Beautiful UI** - Clean, responsive design with smooth animations
-- ⚡ **Real-time Streaming** - Support for both standard and streaming ADK responses
+- ⚡ **Real-time Streaming** - Support for both standard and streaming responses
 - 🎯 **Dual Modes** - Fullscreen and widget modes for different use cases
 - 🎨 **Fully Customizable** - Custom titles, emojis, colors, and floating button styles
-- 🤖 **Agent Auto-Discovery** - Automatic agent selection from your ADK server
+- 🤖 **Agent Auto-Discovery** - Automatic agent/model selection from your server
 - ⚙️ **Flexible Configuration** - Runtime settings panel (can be hidden for locked configs)
 - 🔒 **Type Safe** - Full TypeScript support with exported types
 - ♿ **Accessible** - WCAG compliant with keyboard navigation
+- 🔌 **Multi-Provider Support** - Works with ADK and OpenAI-compatible APIs (OpenAI, Ollama, LM Studio, vLLM, etc.)
+- 🎤 **Voice Input** - Browser Speech Recognition API for hands-free input
 
 ## 📖 Table of Contents
 
@@ -100,7 +102,7 @@ Perfect for quick prototypes and static sites:
 </adk-client>
 
 <script type="module">
-  import 'https://unpkg.com/adk-client-web-component@1.0.3/dist/adk-client-standalone.js';
+  import 'https://unpkg.com/adk-client-web-component@2.0.0/dist/adk-client-standalone.js';
 </script>
 ```
 
@@ -210,6 +212,17 @@ Configure the ADK Client using HTML attributes:
 | `floating-button-icon` | `'default'` \| `'emoji'` \| string | `'default'` | Floating button icon (default=MessageCircle, emoji=uses emoji attr, or custom emoji) |
 | `floating-button-color` | string | gradient | Custom floating button background (CSS color/gradient) |
 
+### Provider & OpenAI Attributes
+
+| Attribute | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `provider` | `'adk'` \| `'openai'` | `'adk'` | API provider to use |
+| `api-key` | string | - | API key for OpenAI-compatible APIs |
+| `model` | string | `'gpt-3.5-turbo'` | Model name for OpenAI provider |
+| `system-prompt` | string | - | System prompt for OpenAI provider |
+| `temperature` | number | - | Optional temperature (0-2) for OpenAI provider |
+| `max-tokens` | number | - | Optional max tokens limit for OpenAI provider |
+
 ### Examples
 
 #### Basic Widget Mode
@@ -281,7 +294,111 @@ Configure the ADK Client using HTML attributes:
 </adk-client>
 ```
 
-## 💡 Important Notes
+## � Configuring API Keys and URLs
+
+The web component supports two API backends: **ADK** (Google Agent Development Kit) and **OpenAI-compatible APIs**. Here's how to configure each:
+
+### Method 1: HTML Attributes (Recommended for ADK)
+
+For ADK, all configuration can be done via HTML attributes:
+
+```html
+<adk-client
+  api-url="http://localhost:8000"
+  app-name="my_sample_agent"
+  user-id="user_123"
+  session-id="session_456"
+  mode="fullscreen">
+</adk-client>
+```
+
+### Method 2: HTML Attributes (For OpenAI with Hidden Settings)
+
+For OpenAI-compatible APIs when you want to hide the settings panel, use HTML attributes:
+
+```html
+<!-- OpenAI with all settings via HTML attributes (locked config) -->
+<adk-client
+  provider="openai"
+  api-url="https://api.openai.com/v1"
+  api-key="sk-your-api-key-here"
+  model="gpt-4"
+  system-prompt="You are a helpful assistant."
+  temperature="0.7" <!-- optional -->
+  max-tokens="2048" <!-- optional -->
+  show-settings="false"
+  mode="fullscreen">
+</adk-client>
+```
+
+**Ollama (local, no API key needed):**
+```html
+<adk-client
+  provider="openai"
+  api-url="http://localhost:11434/v1"
+  model="llama2"
+  show-settings="false"
+  mode="widget">
+</adk-client>
+```
+
+### Method 3: Settings Panel (Interactive Configuration)
+
+For OpenAI-compatible APIs where users can configure settings:
+
+1. Click the **gear icon** (⚙️) in the chat header
+2. Switch **Provider** to "OpenAI Compatible"
+3. Enter your configuration:
+   - **API URL**: `https://api.openai.com/v1` (or other compatible endpoint)
+   - **API Key**: Your API key (e.g., `sk-...` for OpenAI)
+   - **Model**: Select from dropdown or type custom model name
+
+```html
+<!-- OpenAI - users configure via Settings panel -->
+<adk-client
+  api-url="https://api.openai.com/v1"
+  show-settings="true"
+  mode="fullscreen">
+</adk-client>
+```
+
+### Method 4: Programmatic Configuration (JavaScript)
+
+Control configuration dynamically via JavaScript:
+
+```javascript
+const chat = document.querySelector('adk-client');
+
+// Update configuration programmatically
+chat.setAttribute('api-url', 'http://localhost:8000');
+chat.setAttribute('app-name', 'my_agent');
+
+// Or create element with config
+const newChat = document.createElement('adk-client');
+newChat.setAttribute('api-url', 'https://api.openai.com/v1');
+newChat.setAttribute('mode', 'widget');
+document.body.appendChild(newChat);
+```
+
+### Configuration Quick Reference
+
+| Use Case | API URL | Additional Config |
+|----------|---------|-------------------|
+| **ADK Local** | `http://localhost:8000` | `app-name` required |
+| **OpenAI** | `https://api.openai.com/v1` | API key via Settings |
+| **Ollama** | `http://localhost:11434/v1` | No API key needed |
+| **LM Studio** | `http://localhost:1234/v1` | No API key needed |
+| **Groq** | `https://api.groq.com/openai/v1` | API key via Settings |
+| **Together AI** | `https://api.together.xyz/v1` | API key via Settings |
+
+### Security Best Practices
+
+- **Never hardcode API keys** in HTML attributes
+- Use the Settings panel for API keys (stored in browser localStorage)
+- For production, consider a backend proxy to protect API keys
+- Set `show-settings="false"` to lock configuration for end users
+
+## �� Important Notes
 
 ### Shadow DOM with Embedded Styles
 
@@ -464,9 +581,13 @@ src/
 │   ├── ChatWindow.tsx      # Main chat interface
 │   └── ErrorBoundary.tsx   # Error handling
 ├── hooks/
-│   └── useChat.ts          # Chat logic and API integration
+│   ├── useChat.ts          # Chat logic and API integration
+│   ├── useAvailableAgents.ts   # ADK agent discovery
+│   ├── useAvailableModels.ts   # OpenAI model discovery
+│   └── useSpeechRecognition.ts # Browser Speech Recognition API
 ├── services/
-│   └── adkApi.ts           # ADK API service layer (REST + SSE)
+│   ├── adkApi.ts           # ADK API service layer (REST + SSE)
+│   └── openaiApi.ts        # OpenAI-compatible API service
 ├── store/
 │   └── chatStore.ts        # Zustand state management
 ├── types/
@@ -550,9 +671,141 @@ The build is optimized for production with:
 - **AWS S3 + CloudFront**: Scalable static hosting
 - **Traditional hosting**: Any static file server
 
+## 🔌 Multi-Provider Support
+
+The component supports **two backend providers** that can be switched via the Settings panel or configured via HTML attributes.
+
+### ADK Provider (Default)
+
+Connect to Google's Agent Development Kit for agent-based interactions with tool use and memory.
+
+```html
+<!-- ADK Provider Example -->
+<adk-client
+  api-url="http://localhost:8000"
+  app-name="my_sample_agent"
+  user-id="user_123"
+  session-id="session_456"
+  mode="fullscreen">
+</adk-client>
+```
+
+**ADK-specific features:**
+- Session-based conversations with memory
+- Tool use and function calling
+- Agent app discovery via `/list-apps` endpoint
+- State management across conversations
+
+**ADK Endpoints:**
+| Endpoint | Method | Purpose |
+|----------|--------|---------|  
+| `/apps/{app}/users/{user}/sessions/{session}` | POST | Create/get session |
+| `/run` | POST | Send message (standard) |
+| `/run_sse` | POST | Send message (streaming) |
+| `/list-apps` | GET | List available agents |
+
+### OpenAI-Compatible Provider
+
+Connect to any OpenAI-compatible API for standard LLM chat completions.
+
+```html
+<!-- OpenAI Provider - configure via Settings panel or programmatically -->
+<adk-client
+  api-url="https://api.openai.com/v1"
+  mode="fullscreen">
+</adk-client>
+```
+
+| Provider | API URL | API Key | Example Models |
+|----------|---------|---------|----------------|
+| **OpenAI** | `https://api.openai.com/v1` | **Required** (`sk-...`) | gpt-4, gpt-3.5-turbo |
+| **Ollama** | `http://localhost:11434/v1` | Not needed | llama2, mistral, mixtral |
+| **LM Studio** | `http://localhost:1234/v1` | Not needed | (loaded model) |
+| **vLLM** | `http://localhost:8000/v1` | Optional | (deployed model) |
+| **Together AI** | `https://api.together.xyz/v1` | **Required** | meta-llama/Llama-2-70b |
+| **Groq** | `https://api.groq.com/openai/v1` | **Required** | llama2-70b-4096 |
+
+#### OpenAI Provider Settings
+
+When using the OpenAI provider, you can configure via the Settings panel:
+- **API Key** - Required for OpenAI, Together AI, Groq; optional for local servers (Ollama, LM Studio)
+- **Model** - Select from available models or enter custom model name
+- **System Prompt** - Instructions for the model's behavior
+- **Temperature** - Optional randomness control (0 = focused, 2 = creative)
+- **Max Tokens** - Optional response length limit
+
+### Programmatic API Usage
+
+Both providers implement the `IChatApiProvider` interface for consistent usage:
+
+```typescript
+import { ADKApiService, OpenAIApiService } from 'adk-client-web-component';
+
+// ADK Provider
+const adkService = new ADKApiService('http://localhost:8000');
+await adkService.createSession({
+  appName: 'my_agent',
+  userId: 'user_123',
+  sessionId: 'session_456'
+});
+
+// OpenAI Provider (with API key)
+const openaiService = new OpenAIApiService(
+  'https://api.openai.com/v1',
+  'sk-your-api-key-here'  // API key (optional for local servers)
+);
+
+// Ollama Provider (no API key needed)
+const ollamaService = new OpenAIApiService(
+  'http://localhost:11434/v1'
+);
+
+// Send a message (same interface for both providers)
+const response = await openaiService.sendMessage({
+  messages: [{ role: 'user', content: 'Hello!' }],
+  model: 'gpt-4',
+  systemPrompt: 'You are a helpful assistant.',
+  temperature: 0.7 // optional
+});
+```
+
+### API Architecture Comparison
+
+| Feature | ADK API | OpenAI API |
+|---------|---------|------------|
+| **Session Management** | Required (server-side) | Not needed (client-side history) |
+| **Authentication** | Optional `X-ADK-API-Key` header | `Authorization: Bearer <key>` |
+| **Streaming** | Server-Sent Events via `/run_sse` | Server-Sent Events via `/chat/completions` |
+| **Model Discovery** | `/list-apps` | `/models` |
+| **Tool Use** | Built-in agent tools | Not supported in this client |
+
+## 🎤 Voice Input
+
+The component includes built-in voice input using the Browser Speech Recognition API.
+
+### Features
+- **Real-time transcription** - See your words appear as you speak
+- **Interim results** - Visual feedback while processing speech
+- **Error handling** - Clear messages for microphone issues
+- **Accessibility** - Full keyboard and screen reader support
+
+### Browser Support
+Voice input works in modern browsers that support the Web Speech API:
+- ✅ Chrome (desktop & mobile)
+- ✅ Edge
+- ✅ Safari (macOS & iOS)
+- ⚠️ Firefox (limited support)
+
+### Usage
+1. Click the **microphone button** (🎤) next to the send button
+2. Speak your message
+3. Click again to stop, or wait for automatic detection
+4. Edit the transcribed text if needed
+5. Press Enter to send
+
 ## 🔌 ADK Server Requirements
 
-The component requires a running ADK (Agent Development Kit) backend server.
+The component requires a running ADK (Agent Development Kit) backend server when using the ADK provider.
 
 ### Required Endpoints
 

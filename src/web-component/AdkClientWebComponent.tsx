@@ -31,6 +31,14 @@ interface AdkClientProps {
   showSettings?: boolean;
   floatingButtonIcon?: string;
   floatingButtonColor?: string;
+  // Provider selection
+  provider?: 'adk' | 'openai';
+  // OpenAI-specific settings
+  apiKey?: string;
+  model?: string;
+  systemPrompt?: string;
+  temperature?: number;
+  maxTokens?: number;
 }
 
 function AdkClientApp({ 
@@ -44,7 +52,13 @@ function AdkClientApp({
   emoji,
   showSettings,
   floatingButtonIcon,
-  floatingButtonColor
+  floatingButtonColor,
+  provider,
+  apiKey,
+  model,
+  systemPrompt,
+  temperature,
+  maxTokens
 }: AdkClientProps) {
   const { updateConfig, setMode, isOpen } = useChatStore();
 
@@ -61,13 +75,21 @@ function AdkClientApp({
     if (showSettings !== undefined) config.showSettings = showSettings;
     if (floatingButtonIcon !== undefined) config.floatingButtonIcon = floatingButtonIcon;
     if (floatingButtonColor !== undefined) config.floatingButtonColor = floatingButtonColor;
+    // Provider selection
+    if (provider !== undefined) config.provider = provider;
+    // OpenAI-specific settings
+    if (apiKey !== undefined) config.apiKey = apiKey;
+    if (model !== undefined) config.openaiModel = model;
+    if (systemPrompt !== undefined) config.systemPrompt = systemPrompt;
+    if (temperature !== undefined) config.temperature = temperature;
+    if (maxTokens !== undefined) config.maxTokens = maxTokens;
 
     if (Object.keys(config).length > 0) {
       updateConfig(config);
     }
     
     setMode(mode);
-  }, [apiUrl, appName, userId, sessionId, mode, responseMode, title, emoji, showSettings, floatingButtonIcon, floatingButtonColor, updateConfig, setMode]);
+  }, [apiUrl, appName, userId, sessionId, mode, responseMode, title, emoji, showSettings, floatingButtonIcon, floatingButtonColor, provider, apiKey, model, systemPrompt, temperature, maxTokens, updateConfig, setMode]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -106,7 +128,15 @@ export class AdkClientWebComponent extends HTMLElement {
       'emoji',
       'show-settings',
       'floating-button-icon',
-      'floating-button-color'
+      'floating-button-color',
+      // Provider selection
+      'provider',
+      // OpenAI-specific attributes
+      'api-key',
+      'model',
+      'system-prompt',
+      'temperature',
+      'max-tokens'
     ];
   }
 
@@ -732,6 +762,8 @@ export class AdkClientWebComponent extends HTMLElement {
 
   private getProps(): AdkClientProps {
     const showSettingsAttr = this.getAttribute('show-settings');
+    const temperatureAttr = this.getAttribute('temperature');
+    const maxTokensAttr = this.getAttribute('max-tokens');
     return {
       apiUrl: this.getAttribute('api-url') || undefined,
       appName: this.getAttribute('app-name') || undefined,
@@ -743,7 +775,15 @@ export class AdkClientWebComponent extends HTMLElement {
       emoji: this.getAttribute('emoji') || undefined,
       showSettings: showSettingsAttr !== null ? showSettingsAttr !== 'false' : undefined,
       floatingButtonIcon: this.getAttribute('floating-button-icon') || undefined,
-      floatingButtonColor: this.getAttribute('floating-button-color') || undefined
+      floatingButtonColor: this.getAttribute('floating-button-color') || undefined,
+      // Provider selection
+      provider: (this.getAttribute('provider') as 'adk' | 'openai') || undefined,
+      // OpenAI-specific attributes
+      apiKey: this.getAttribute('api-key') || undefined,
+      model: this.getAttribute('model') || undefined,
+      systemPrompt: this.getAttribute('system-prompt') || undefined,
+      temperature: temperatureAttr !== null ? parseFloat(temperatureAttr) : undefined,
+      maxTokens: maxTokensAttr !== null ? parseInt(maxTokensAttr, 10) : undefined
     };
   }
 

@@ -1,7 +1,34 @@
 import type { ChatConfig, ADKRunRequest, Session, ADKEvent } from '../types';
+import type { IChatApiProvider, ChatRequestConfig, StreamCallback, ChatResponse, ProviderConfig } from './types';
 
-// Improved API service with proper error handling, timeouts, and security
-export class ADKApiService {
+/**
+ * ADK (Agent Development Kit) API Service
+ * 
+ * Implements the IChatApiProvider interface for Google's ADK backend.
+ * Supports session-based conversations with agent apps, tool use, and memory.
+ * 
+ * @example
+ * ```typescript
+ * const adkService = new ADKApiService('http://localhost:8000');
+ * 
+ * // Create a session first
+ * await adkService.createSession({
+ *   appName: 'my_agent',
+ *   userId: 'user_123',
+ *   sessionId: 'session_456'
+ * });
+ * 
+ * // Send a message
+ * const response = await adkService.sendMessage({
+ *   messages: [{ role: 'user', content: 'Hello!' }],
+ *   appName: 'my_agent',
+ *   userId: 'user_123',
+ *   sessionId: 'session_456'
+ * });
+ * ```
+ */
+export class ADKApiService implements IChatApiProvider {
+  public readonly providerType = 'adk' as const;
   private baseUrl: string;
   private timeout: number;
   private maxRetries: number;
@@ -104,10 +131,98 @@ export class ADKApiService {
     }
   }
 
-  // Cancel all pending requests
+  /**
+   * Cancel all pending requests
+   */
   public cancelAllRequests(): void {
     this.abortControllers.forEach(controller => controller.abort());
     this.abortControllers.clear();
+  }
+
+  /**
+   * IChatApiProvider implementation - Cancel requests
+   */
+  public cancelRequests(): void {
+    this.cancelAllRequests();
+  }
+
+  /**
+   * IChatApiProvider implementation - List available agents
+   */
+  public async listAvailable(): Promise<string[]> {
+    return this.listApps();
+  }
+
+  /**
+   * IChatApiProvider implementation - Send message (non-streaming)
+   */
+  public async sendMessage(config: ChatRequestConfig): Promise<ChatResponse> {
+    const lastUserMessage = config.messages.filter(m => m.role === 'user').pop();
+    if (!lastUserMessage) {
+      throw new Error('No user message found');
+    }
+
+    const chatConfig: ChatConfig = {
+      appName: config.appName || '',
+      userId: config.userId || '',
+      sessionId: config.sessionId || '',
+      apiBaseUrl: this.baseUrl,
+      responseMode: 'standard',
+      provider: 'adk',
+    };
+
+    const events = await this.sendMessageLegacy(chatConfig, lastUserMessage.content);
+    
+    // Extract text from ADK events
+    let content = '';
+    for (const event of events) {
+      if (event.content?.parts) {
+        for (const part of event.content.parts) {
+          if (part.text) {
+            content += part.text;
+          }
+        }
+      }
+    }
+
+    return { content, role: 'assistant' };
+  }
+
+  /**
+   * IChatApiProvider implementation - Send message with streaming
+   */
+  public async sendMessageStream(
+    config: ChatRequestConfig,
+    onChunk: StreamCallback
+  ): Promise<void> {
+    const lastUserMessage = config.messages.filter(m => m.role === 'user').pop();
+    if (!lastUserMessage) {
+      throw new Error('No user message found');
+    }
+
+    const chatConfig: ChatConfig = {
+      appName: config.appName || '',
+      userId: config.userId || '',
+      sessionId: config.sessionId || '',
+      apiBaseUrl: this.baseUrl,
+      responseMode: 'stream',
+      provider: 'adk',
+    };
+
+    await this.sendMessageStreaming(
+      chatConfig,
+      lastUserMessage.content,
+      (event) => {
+        if (event.content?.parts) {
+          for (const part of event.content.parts) {
+            if (part.text) {
+              onChunk(part.text, false);
+            }
+          }
+        }
+      }
+    );
+    onChunk('', true);
   }
 
   private getHeaders(config?: ChatConfig | string): Record<string, string> {
@@ -149,7 +264,11 @@ export class ADKApiService {
     return response.json();
   }
 
-  async sendMessage(config: ChatConfig, message: string): Promise<ADKEvent[]> {
+  /**
+   * Legacy method - Send message to ADK (non-streaming)
+   * @deprecated Use sendMessage(ChatRequestConfig) instead
+   */
+  async sendMessageLegacy(config: ChatConfig, message: string): Promise<ADKEvent[]> {
     // Validate and sanitize input
     if (!message || typeof message !== 'string') {
       throw new Error('Invalid message');
