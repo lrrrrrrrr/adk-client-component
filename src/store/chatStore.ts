@@ -27,6 +27,7 @@ const defaultConfig: ChatConfig = {
   title: 'ADK Assistant',
   emoji: '🤖',
   showSettings: true,
+  apiKey: '',
 };
 
 const initialState: ChatState = {
@@ -51,7 +52,7 @@ export const useChatStore = create<ChatStore>()(
           id: crypto.randomUUID(),
           timestamp: new Date(),
         };
-        
+
         set((state) => ({
           messages: [...state.messages, newMessage],
         }));

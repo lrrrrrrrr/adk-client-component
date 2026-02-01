@@ -1,7 +1,5 @@
 # ADK Client Web Component
 
-> **Disclaimer**: This project is "Vibecoded" - built with passion and good vibes! While it follows modern development practices and includes production-ready features, it's created for learning and demonstration purposes.
-
 A modern, self-contained web component chat interface for Google's Agent Development Kit (ADK). Built with React, TypeScript, and Tailwind CSS, packaged as a framework-agnostic web component with **Shadow DOM and embedded styles**.
 
 ## ✨ Key Features

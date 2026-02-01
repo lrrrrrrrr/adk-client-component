@@ -14,7 +14,7 @@ export function ConfigPanel({ isOpen, onClose }: ConfigPanelProps) {
   const config = useChatStore((state) => state.config);
   const updateConfig = useChatStore((state) => state.updateConfig);
   const clearMessages = useChatStore((state) => state.clearMessages);
-  
+
   const [formData, setFormData] = useState(config);
   const [saved, setSaved] = useState(false);
 
@@ -28,7 +28,7 @@ export function ConfigPanel({ isOpen, onClose }: ConfigPanelProps) {
   };
 
   // Fetch available agents
-  const { agents, isLoading, error, refetch } = useAvailableAgents({ 
+  const { agents, isLoading, error, refetch } = useAvailableAgents({
     apiUrl: formData.apiBaseUrl,
     enabled: isOpen && isValidUrl(formData.apiBaseUrl)
   });
@@ -59,7 +59,7 @@ export function ConfigPanel({ isOpen, onClose }: ConfigPanelProps) {
             className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]"
             onClick={onClose}
           />
-          
+
           <motion.div
             initial={{ opacity: 0, x: 300 }}
             animate={{ opacity: 1, x: 0 }}
@@ -114,6 +114,18 @@ export function ConfigPanel({ isOpen, onClose }: ConfigPanelProps) {
                       <p className="text-xs text-gray-500 mt-1">ADK API server endpoint</p>
                     )}
                   </div>
+
+                  <div className="mt-4">
+                    <label className="block text-xs font-medium text-gray-600 mb-2">API Key (Optional)</label>
+                    <input
+                      type="password"
+                      value={formData.apiKey || ''}
+                      onChange={(e) => setFormData({ ...formData, apiKey: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white text-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500"
+                      placeholder="Enter API Key..."
+                    />
+                    <p className="text-xs text-gray-500 mt-1">Key for authenticated requests</p>
+                  </div>
                 </div>
               </section>
 
@@ -160,11 +172,11 @@ export function ConfigPanel({ isOpen, onClose }: ConfigPanelProps) {
                     <div className="relative">
                       <select
                         value={
-                          isLoading || !formData.appName 
-                            ? formData.appName 
-                            : agents.includes(formData.appName) 
-                            ? formData.appName 
-                            : '__custom__'
+                          isLoading || !formData.appName
+                            ? formData.appName
+                            : agents.includes(formData.appName)
+                              ? formData.appName
+                              : '__custom__'
                         }
                         onChange={(e) => {
                           setFormData({ ...formData, appName: e.target.value });
@@ -208,7 +220,7 @@ export function ConfigPanel({ isOpen, onClose }: ConfigPanelProps) {
                         </button>
                       )}
                     </div>
-                    
+
                     {/* Custom input for manual app name entry */}
                     {(agents.length === 0 || formData.appName === '__custom__' || (formData.appName && !agents.includes(formData.appName))) && (
                       <div className="mt-2">
@@ -221,7 +233,7 @@ export function ConfigPanel({ isOpen, onClose }: ConfigPanelProps) {
                         />
                       </div>
                     )}
-                    
+
                     <div className="flex items-center gap-2 min-h-[18px] mt-1">
                       {error ? (
                         <p className="text-xs text-red-600 flex items-center gap-1">

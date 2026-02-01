@@ -26,6 +26,7 @@ export interface ChatConfig {
   showSettings?: boolean;
   floatingButtonIcon?: 'default' | 'emoji' | string;
   floatingButtonColor?: string;
+  apiKey?: string;
 }
 
 export type ChatMode = 'fullscreen' | 'widget';

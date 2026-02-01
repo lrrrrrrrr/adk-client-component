@@ -44,7 +44,7 @@ export class ADKApiService {
         headers: {
           'Content-Type': 'application/json',
           'X-Request-ID': requestId,
-          ...options.headers,
+          ...(options.headers || {}),
         },
       };
 
@@ -58,7 +58,7 @@ export class ADKApiService {
           const retryAfter = response.headers.get('Retry-After');
           const waitTime = retryAfter ? parseInt(retryAfter) * 1000 : 5000;
           await this.delay(waitTime);
-          
+
           if (retries > 0) {
             return this.fetchWithRetry(url, options, retries - 1);
           }
@@ -85,19 +85,19 @@ export class ADKApiService {
       return response;
     } catch (error) {
       clearTimeout(timeoutId);
-      
+
       if (error instanceof Error) {
         if (error.name === 'AbortError') {
           throw new Error('Request timeout');
         }
-        
+
         // Network error - retry if possible
         if (retries > 0 && !error.message.includes('HTTP')) {
           await this.delay(this.maxRetries - retries);
           return this.fetchWithRetry(url, options, retries - 1);
         }
       }
-      
+
       throw error;
     } finally {
       this.abortControllers.delete(requestId);
@@ -110,6 +110,16 @@ export class ADKApiService {
     this.abortControllers.clear();
   }
 
+  private getHeaders(config?: ChatConfig | string): Record<string, string> {
+    const headers: Record<string, string> = {};
+    const apiKey = typeof config === 'string' ? config : config?.apiKey;
+
+    if (apiKey) {
+      headers['X-ADK-API-Key'] = apiKey;
+    }
+    return headers;
+  }
+
   async createSession(
     config: ChatConfig,
     initialState?: Record<string, unknown>
@@ -118,6 +128,7 @@ export class ADKApiService {
       `${this.baseUrl}/apps/${encodeURIComponent(config.appName)}/users/${encodeURIComponent(config.userId)}/sessions/${encodeURIComponent(config.sessionId)}`,
       {
         method: 'POST',
+        headers: this.getHeaders(config),
         body: JSON.stringify({
           state: initialState || {},
         }),
@@ -129,7 +140,10 @@ export class ADKApiService {
 
   async getSession(config: ChatConfig): Promise<Session> {
     const response = await this.fetchWithRetry(
-      `${this.baseUrl}/apps/${encodeURIComponent(config.appName)}/users/${encodeURIComponent(config.userId)}/sessions/${encodeURIComponent(config.sessionId)}`
+      `${this.baseUrl}/apps/${encodeURIComponent(config.appName)}/users/${encodeURIComponent(config.userId)}/sessions/${encodeURIComponent(config.sessionId)}`,
+      {
+        headers: this.getHeaders(config),
+      }
     );
 
     return response.json();
@@ -155,11 +169,12 @@ export class ADKApiService {
 
     const response = await this.fetchWithRetry(`${this.baseUrl}/run`, {
       method: 'POST',
+      headers: this.getHeaders(config),
       body: JSON.stringify(request),
     });
 
     const data = await response.json();
-    
+
     // Validate response structure
     if (!Array.isArray(data)) {
       throw new Error('Invalid response format');
@@ -204,6 +219,7 @@ export class ADKApiService {
           'Content-Type': 'application/json',
           Accept: 'text/event-stream',
           'X-Request-ID': requestId,
+          ...this.getHeaders(config),
         },
         body: JSON.stringify(request),
         signal: controller.signal,
@@ -224,7 +240,7 @@ export class ADKApiService {
       try {
         while (true) {
           const { done, value } = await reader.read();
-          
+
           if (done) break;
 
           buffer += decoder.decode(value, { stream: true });
@@ -237,7 +253,7 @@ export class ADKApiService {
               if (data === '[DONE]') {
                 return;
               }
-              
+
               try {
                 const event = JSON.parse(data);
                 // Validate event structure before passing to callback
@@ -261,15 +277,20 @@ export class ADKApiService {
     }
   }
 
-  async listApps(): Promise<string[]> {
-    const response = await this.fetchWithRetry(`${this.baseUrl}/list-apps`);
+  async listApps(apiKey?: string): Promise<string[]> {
+    const response = await this.fetchWithRetry(
+      `${this.baseUrl}/list-apps`,
+      {
+        headers: this.getHeaders(apiKey),
+      }
+    );
     const data = await response.json();
-    
+
     // Validate response
     if (!Array.isArray(data)) {
       throw new Error('Invalid apps list response');
     }
-    
+
     return data.filter(app => typeof app === 'string');
   }
 
