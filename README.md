@@ -102,7 +102,7 @@ Perfect for quick prototypes and static sites:
 </adk-client>
 
 <script type="module">
-  import 'https://unpkg.com/adk-client-web-component@2.0.0/dist/adk-client-standalone.js';
+  import 'https://unpkg.com/adk-client-web-component@2.0.1/dist/adk-client-standalone.js';
 </script>
 ```
 

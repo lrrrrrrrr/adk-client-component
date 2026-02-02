@@ -11,62 +11,122 @@
       margin: 50px auto;
       padding: 20px;
       line-height: 1.6;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
     }
-    h1 { color: #333; }
+    .container {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    h1 { color: #333; margin-bottom: 10px; }
     h2 { color: #555; margin-top: 30px; }
     code {
       background: #f4f4f4;
       padding: 2px 6px;
       border-radius: 3px;
     }
+    pre {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+    }
     .info {
       background: #e3f2fd;
       padding: 15px;
       border-left: 4px solid #2196f3;
       margin: 20px 0;
+      border-radius: 0 8px 8px 0;
     }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .feature {
+      background: #f8f9fa;
+      padding: 16px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .feature-icon { font-size: 2rem; margin-bottom: 8px; }
     a {
-      color: #0066cc;
+      color: #667eea;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      margin: 8px 8px 8px 0;
+      font-weight: 500;
+    }
+    .btn:hover {
+      opacity: 0.9;
     }
   </style>
 </head>
 <body>
-  <h1>🎉 ADK Client Web Component v0.0.4</h1>
-  
-  <div class="info">
-    <strong>✨ New in v0.0.4:</strong> Shadow DOM with embedded Tailwind CSS - no external CSS file needed!
-  </div>
+  <div class="container">
+    <h1>🤖 ADK Client Web Component v2.0.1</h1>
+    <p style="color: #666; margin-top: 0;">A modern chat interface for Google ADK and OpenAI-compatible APIs</p>
+    
+    <div class="info">
+      <strong>✨ New in v2.0:</strong> Multi-provider support (ADK + OpenAI), voice input, HTML attribute configuration, and improved widget mode!
+    </div>
 
-  <h2>📦 Package Built Successfully</h2>
-  <p>This folder contains the production build of the ADK Client Web Component.</p>
-  
-  <h2>📚 Integration Examples</h2>
-  <p>Complete working examples are available in the <strong>demo/</strong> folder on GitHub:</p>
-  <ul>
-    <li><strong>Method 1:</strong> Local npm installation</li>
-    <li><strong>Method 2:</strong> CDN usage (zero installation)</li>
-    <li><strong>Method 3:</strong> React integration</li>
-    <li><strong>Method 4:</strong> Programmatic control</li>
-  </ul>
-  
-  <h2>🚀 Quick Start</h2>
-  <p>CDN usage (easiest):</p>
-  <pre><code>&lt;adk-client
+    <h2>🎯 Key Features</h2>
+    <div class="feature-grid">
+      <div class="feature">
+        <div class="feature-icon">🔌</div>
+        <strong>Multi-Provider</strong>
+        <p style="font-size: 0.9rem; color: #666;">ADK, OpenAI, Ollama, LM Studio</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🎤</div>
+        <strong>Voice Input</strong>
+        <p style="font-size: 0.9rem; color: #666;">Speech-to-text support</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🎨</div>
+        <strong>Customizable</strong>
+        <p style="font-size: 0.9rem; color: #666;">Themes, icons, branding</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📦</div>
+        <strong>Zero Config</strong>
+        <p style="font-size: 0.9rem; color: #666;">Shadow DOM, embedded styles</p>
+      </div>
+    </div>
+
+    <h2>🚀 Quick Start</h2>
+    <p>Add to any HTML page:</p>
+    <pre><code>&lt;adk-client
   api-url="http://localhost:8000"
-  app-name="my_agent"&gt;
+  app-name="my_agent"
+  mode="widget"&gt;
 &lt;/adk-client&gt;
 
 &lt;script type="module"&gt;
-  import 'https://unpkg.com/adk-client-web-component/dist/adk-client-standalone.js';
+  import 'https://unpkg.com/adk-client-web-component@2.0.1/dist/adk-client-standalone.js';
 &lt;/script&gt;</code></pre>
 
-  <h2>📖 Documentation</h2>
-  <p>
-    <a href="https://github.com/lrrrrrrrr/adk-client-web-component#readme" target="_blank">View README on GitHub →</a>
-  </p>
-  
-  <p>
-    <a href="https://github.com/lrrrrrrrr/adk-client-web-component/tree/main/demo" target="_blank">View Live Demos on GitHub →</a>
-  </p>
+    <h2>� Resources</h2>
+    <p>
+      <a href="https://github.com/lrrrrrrrr/adk-client-web-component#readme" class="btn" target="_blank">📖 Documentation</a>
+      <a href="https://github.com/lrrrrrrrr/adk-client-web-component/tree/main/demo" class="btn" target="_blank">🎯 Live Demos</a>
+      <a href="https://www.npmjs.com/package/adk-client-web-component" class="btn" target="_blank">📦 NPM Package</a>
+    </p>
+  </div>
 </body>
 </html>

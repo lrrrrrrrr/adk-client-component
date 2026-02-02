@@ -135,7 +135,7 @@ export function ChatInput({ onSendMessage }: ChatInputProps) {
               onClick={handleToggleSpeech}
               disabled={isDisabled}
               className={clsx(
-                'absolute p-2.5 rounded-xl transition-all duration-200',
+                'p-2.5 rounded-xl transition-all duration-200',
                 isListening
                   ? 'bg-red-500 text-white animate-pulse hover:bg-red-600'
                   : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200',
@@ -143,8 +143,9 @@ export function ChatInput({ onSendMessage }: ChatInputProps) {
               )}
               style={{
                 position: 'absolute',
-                right: '56px',
-                bottom: '12px',
+                right: '52px',
+                top: '50%',
+                transform: 'translateY(-50%)',
               }}
               title={isListening ? 'Stop listening' : 'Start voice input'}
               aria-label={isListening ? 'Stop listening' : 'Start voice input'}
@@ -158,15 +159,16 @@ export function ChatInput({ onSendMessage }: ChatInputProps) {
             type="submit"
             disabled={!input.trim() || isDisabled}
             className={clsx(
-              'absolute p-2.5 rounded-xl transition-all duration-200 shadow-sm',
+              'p-2.5 rounded-xl transition-all duration-200 shadow-sm',
               input.trim() && !isDisabled
                 ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 hover:shadow-md'
                 : 'text-gray-400 bg-gray-200'
             )}
             style={{
               position: 'absolute',
-              right: '12px',
-              bottom: '12px',
+              right: '8px',
+              top: '50%',
+              transform: 'translateY(-50%)',
             }}
           >
             {isLoading || isStreaming ? (
