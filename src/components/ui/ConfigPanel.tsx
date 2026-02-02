@@ -198,6 +198,24 @@ export function ConfigPanel({ isOpen, onClose }: ConfigPanelProps) {
                 </div>
               </section>
 
+              <section className="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
+                <h3 className="text-sm font-semibold text-gray-900 mb-3">Input & Voice</h3>
+                <p className="text-xs text-gray-500 mb-3">Control input tools for the chat.</p>
+                <label className="flex items-center justify-between gap-4 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
+                  <div>
+                    <div className="text-sm font-medium text-gray-900">Voice input</div>
+                    <p className="text-xs text-gray-500">Show the microphone button for speech-to-text.</p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={formData.enableVoiceInput ?? true}
+                    onChange={(e) => setFormData({ ...formData, enableVoiceInput: e.target.checked })}
+                    style={{ width: '18px', height: '18px' }}
+                    aria-label="Enable voice input"
+                  />
+                </label>
+              </section>
+
               {/* Response Mode Section */}
               <section className="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
                 <h3 className="text-sm font-semibold text-gray-900 mb-3">Response Mode</h3>
@@ -531,6 +549,13 @@ export function ConfigPanel({ isOpen, onClose }: ConfigPanelProps) {
                   Reset
                 </button>
               </div>
+              <button
+                onClick={clearMessages}
+                className="mt-3 w-full px-4 py-2 text-sm font-medium text-red-600 border border-red-200 rounded-xl hover:bg-red-50 transition-colors"
+                type="button"
+              >
+                Clear chat
+              </button>
             </div>
           </motion.div>
         </>

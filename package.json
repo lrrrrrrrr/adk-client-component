@@ -1,7 +1,7 @@
 {
   "name": "adk-client-web-component",
   "private": false,
-  "version": "2.0.1",
+  "version": "2.0.2",
   "type": "module",
   "description": "A modern React chat interface for Google's Agent Development Kit (ADK) as a reusable web component",
   "main": "dist/adk-client.umd.js",
@@ -59,13 +59,16 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
+    "@emotion/is-prop-valid": "^1.4.0",
     "@headlessui/react": "^2.2.7",
     "@heroicons/react": "^2.2.0",
     "@tanstack/react-query": "^5.85.6",
     "clsx": "^2.1.1",
+    "dompurify": "^3.2.6",
     "date-fns": "^4.1.0",
     "framer-motion": "^12.23.12",
     "lucide-react": "^0.542.0",
+    "marked": "^12.0.2",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "tailwind-merge": "^3.3.1",
@@ -75,6 +78,7 @@
     "@eslint/js": "^9.33.0",
     "@tailwindcss/postcss": "^4.1.12",
     "@types/node": "^24.3.0",
+    "@types/dompurify": "^3.0.5",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
     "@vitejs/plugin-react": "^5.0.0",

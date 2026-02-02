@@ -27,6 +27,7 @@ const defaultConfig: ChatConfig = {
   title: 'ADK Assistant',
   emoji: '🤖',
   showSettings: true,
+  enableVoiceInput: true,
   apiKey: '',
   // Provider defaults
   provider: 'adk',

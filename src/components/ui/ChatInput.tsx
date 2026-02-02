@@ -12,6 +12,7 @@ export function ChatInput({ onSendMessage }: ChatInputProps) {
   const [input, setInput] = useState('');
   const isLoading = useChatStore((state) => state.isLoading);
   const isStreaming = useChatStore((state) => state.isStreaming);
+  const enableVoiceInput = useChatStore((state) => state.config.enableVoiceInput ?? true);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const isDisabled = isLoading || isStreaming;
@@ -89,6 +90,14 @@ export function ChatInput({ onSendMessage }: ChatInputProps) {
     adjustTextareaHeight();
   };
 
+  const showVoiceInput = enableVoiceInput && isSpeechSupported;
+
+  useEffect(() => {
+    if (!showVoiceInput && isListening) {
+      stopListening();
+    }
+  }, [showVoiceInput, isListening, stopListening]);
+
   // Display text including interim results while listening
   const displayValue = isListening && interimTranscript 
     ? (input ? `${input} ${interimTranscript}` : interimTranscript)
@@ -104,7 +113,7 @@ export function ChatInput({ onSendMessage }: ChatInputProps) {
       )}
 
       <form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }} className="flex gap-3">
-        <div className="flex-1 relative">
+        <div className="flex-1 relative" style={{ position: 'relative' }}>
           <textarea
             ref={textareaRef}
             value={displayValue}
@@ -122,14 +131,14 @@ export function ChatInput({ onSendMessage }: ChatInputProps) {
             )}
             style={{
               paddingLeft: '24px',
-              paddingRight: isSpeechSupported ? '120px' : '80px',
+              paddingRight: showVoiceInput ? '120px' : '80px',
               paddingTop: '16px',
               paddingBottom: '16px',
             }}
           />
 
           {/* Voice input button */}
-          {isSpeechSupported && (
+          {showVoiceInput && (
             <button
               type="button"
               onClick={handleToggleSpeech}
@@ -181,12 +190,12 @@ export function ChatInput({ onSendMessage }: ChatInputProps) {
       </form>
       <p id="input-hint" className="text-xs text-gray-400 mt-3 text-center font-medium">
         Press <kbd className="px-1.5 py-0.5 bg-gray-200 rounded text-gray-600">Enter</kbd> to send
-        {isSpeechSupported && (
+        {showVoiceInput && (
           <>, <kbd className="px-1.5 py-0.5 bg-gray-200 rounded text-gray-600">🎤</kbd> for voice</>
         )}
       </p>
       <p className="sr-only">
-        Press Enter to send message, Shift+Enter for new line{isSpeechSupported && ', click microphone for voice input'}
+        Press Enter to send message, Shift+Enter for new line{showVoiceInput && ', click microphone for voice input'}
       </p>
     </div>
   );

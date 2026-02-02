@@ -4,19 +4,21 @@ import type { Message as MessageType } from '../../types';
 import { User, Bot } from 'lucide-react';
 import { clsx } from 'clsx';
 import { format } from 'date-fns';
+import DOMPurify from 'dompurify';
+import { marked } from 'marked';
 
 interface MessageProps {
   message: MessageType;
 }
 
-// Simple HTML sanitization function (for production, use DOMPurify)
-function sanitizeHtml(html: string): string {
-  // Basic sanitization - remove script tags and dangerous attributes
-  return html
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-    .replace(/javascript:/gi, '')
-    .replace(/on\w+\s*=/gi, '')
-    .replace(/\n/g, '<br>');
+const markdownOptions = {
+  breaks: true,
+  gfm: true,
+};
+
+function renderMarkdown(content: string): string {
+  const rawHtml = marked.parse(content, markdownOptions) as string;
+  return DOMPurify.sanitize(rawHtml);
 }
 
 // Memoized component to prevent unnecessary re-renders
@@ -24,9 +26,9 @@ export const Message = memo(function Message({ message }: MessageProps) {
   const isUser = message.role === 'user';
   const isStreaming = message.isStreaming;
   
-  // Sanitize content to prevent XSS attacks
-  const sanitizedContent = useMemo(() => {
-    return sanitizeHtml(message.content);
+  // Render markdown and sanitize content to prevent XSS attacks
+  const renderedContent = useMemo(() => {
+    return renderMarkdown(message.content);
   }, [message.content]);
 
   // Format timestamp with memoization
@@ -86,8 +88,9 @@ export const Message = memo(function Message({ message }: MessageProps) {
       }}>
         <div
           style={{
-            whiteSpace: 'pre-wrap',
+            whiteSpace: 'normal',
             wordBreak: 'break-word',
+            overflowWrap: 'anywhere',
           }}
           aria-live={isStreaming ? 'polite' : 'off'}
           aria-busy={isStreaming}
@@ -97,7 +100,7 @@ export const Message = memo(function Message({ message }: MessageProps) {
               animate={{ opacity: [1, 0.5, 1] }}
               transition={{ repeat: Infinity, duration: 1.5 }}
             >
-              <span dangerouslySetInnerHTML={{ __html: sanitizedContent }} />
+              <span dangerouslySetInnerHTML={{ __html: renderedContent }} />
               <span
                 style={{
                   display: 'inline-block',
@@ -113,7 +116,7 @@ export const Message = memo(function Message({ message }: MessageProps) {
               />
             </motion.div>
           ) : (
-            <div dangerouslySetInnerHTML={{ __html: sanitizedContent }} />
+            <div dangerouslySetInnerHTML={{ __html: renderedContent }} />
           )}
         </div>
         

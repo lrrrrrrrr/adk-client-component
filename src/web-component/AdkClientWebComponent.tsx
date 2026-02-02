@@ -29,6 +29,7 @@ interface AdkClientProps {
   title?: string;
   emoji?: string;
   showSettings?: boolean;
+  enableVoiceInput?: boolean;
   floatingButtonIcon?: string;
   floatingButtonColor?: string;
   // Provider selection
@@ -51,6 +52,7 @@ function AdkClientApp({
   title,
   emoji,
   showSettings,
+  enableVoiceInput,
   floatingButtonIcon,
   floatingButtonColor,
   provider,
@@ -73,6 +75,7 @@ function AdkClientApp({
     if (title !== undefined) config.title = title;
     if (emoji !== undefined) config.emoji = emoji;
     if (showSettings !== undefined) config.showSettings = showSettings;
+    if (enableVoiceInput !== undefined) config.enableVoiceInput = enableVoiceInput;
     if (floatingButtonIcon !== undefined) config.floatingButtonIcon = floatingButtonIcon;
     if (floatingButtonColor !== undefined) config.floatingButtonColor = floatingButtonColor;
     // Provider selection
@@ -89,7 +92,7 @@ function AdkClientApp({
     }
     
     setMode(mode);
-  }, [apiUrl, appName, userId, sessionId, mode, responseMode, title, emoji, showSettings, floatingButtonIcon, floatingButtonColor, provider, apiKey, model, systemPrompt, temperature, maxTokens, updateConfig, setMode]);
+  }, [apiUrl, appName, userId, sessionId, mode, responseMode, title, emoji, showSettings, enableVoiceInput, floatingButtonIcon, floatingButtonColor, provider, apiKey, model, systemPrompt, temperature, maxTokens, updateConfig, setMode]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -127,6 +130,7 @@ export class AdkClientWebComponent extends HTMLElement {
       'title',
       'emoji',
       'show-settings',
+      'enable-voice-input',
       'floating-button-icon',
       'floating-button-color',
       // Provider selection
@@ -762,6 +766,7 @@ export class AdkClientWebComponent extends HTMLElement {
 
   private getProps(): AdkClientProps {
     const showSettingsAttr = this.getAttribute('show-settings');
+    const enableVoiceInputAttr = this.getAttribute('enable-voice-input');
     const temperatureAttr = this.getAttribute('temperature');
     const maxTokensAttr = this.getAttribute('max-tokens');
     return {
@@ -774,6 +779,7 @@ export class AdkClientWebComponent extends HTMLElement {
       title: this.getAttribute('title') || undefined,
       emoji: this.getAttribute('emoji') || undefined,
       showSettings: showSettingsAttr !== null ? showSettingsAttr !== 'false' : undefined,
+      enableVoiceInput: enableVoiceInputAttr !== null ? enableVoiceInputAttr !== 'false' : undefined,
       floatingButtonIcon: this.getAttribute('floating-button-icon') || undefined,
       floatingButtonColor: this.getAttribute('floating-button-color') || undefined,
       // Provider selection

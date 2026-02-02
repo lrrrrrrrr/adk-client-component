@@ -17,6 +17,7 @@ A modern, self-contained web component chat interface for Google's Agent Develop
 - ♿ **Accessible** - WCAG compliant with keyboard navigation
 - 🔌 **Multi-Provider Support** - Works with ADK and OpenAI-compatible APIs (OpenAI, Ollama, LM Studio, vLLM, etc.)
 - 🎤 **Voice Input** - Browser Speech Recognition API for hands-free input
+- 📝 **Markdown Support** - Render Markdown (lists, code, emphasis) in chat messages
 
 ## 📖 Table of Contents
 
@@ -102,7 +103,7 @@ Perfect for quick prototypes and static sites:
 </adk-client>
 
 <script type="module">
-  import 'https://unpkg.com/adk-client-web-component@2.0.1/dist/adk-client-standalone.js';
+  import 'https://unpkg.com/adk-client-web-component@2.0.2/dist/adk-client-standalone.js';
 </script>
 ```
 
@@ -209,6 +210,7 @@ Configure the ADK Client using HTML attributes:
 | `title` | string | `'ADK Assistant'` | Custom header title |
 | `emoji` | string | `'🤖'` | Custom header emoji/icon |
 | `show-settings` | `'true'` \| `'false'` | `'true'` | Show/hide settings button |
+| `enable-voice-input` | `'true'` \| `'false'` | `'true'` | Show/hide the microphone button |
 | `floating-button-icon` | `'default'` \| `'emoji'` \| string | `'default'` | Floating button icon (default=MessageCircle, emoji=uses emoji attr, or custom emoji) |
 | `floating-button-color` | string | gradient | Custom floating button background (CSS color/gradient) |
 
@@ -802,6 +804,16 @@ Voice input works in modern browsers that support the Web Speech API:
 3. Click again to stop, or wait for automatic detection
 4. Edit the transcribed text if needed
 5. Press Enter to send
+
+Disable voice input if needed:
+```html
+<adk-client
+  api-url="http://localhost:8000"
+  app-name="my_agent"
+  enable-voice-input="false"
+  mode="widget">
+</adk-client>
+```
 
 ## 🔌 ADK Server Requirements
 

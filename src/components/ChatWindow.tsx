@@ -38,6 +38,7 @@ export function ChatWindow({ className }: ChatWindowProps) {
     sendMessage(message);
   };
 
+
   // Add native event listeners for Shadow DOM compatibility
   useEffect(() => {
     const closeButton = closeButtonRef.current;
@@ -109,7 +110,7 @@ export function ChatWindow({ className }: ChatWindowProps) {
                 <Settings size={20} />
               </button>
             )}
-            
+
             <button
               onClick={toggleMode}
               className="p-3 hover:bg-white/10 rounded-xl transition-all duration-200 backdrop-blur-sm"

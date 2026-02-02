@@ -26,6 +26,7 @@ export interface ChatConfig {
   title?: string;
   emoji?: string;
   showSettings?: boolean;
+  enableVoiceInput?: boolean;
   floatingButtonIcon?: 'default' | 'emoji' | string;
   floatingButtonColor?: string;
   apiKey?: string;
